@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="よしりこ判定機">
+  <meta name="theme-color" content="#fff4f7">
+  <meta name="description" content="写真の中の「桜ピンク × ホワイト」をCIEDE2000色差で精密判定。ラブライブ！サンシャイン!! 善子×梨子 非公式ファンツール。">
+  <meta property="og:title" content="よしりこ判定機 — YOSHIRIKO PHOTO CHECK">
+  <meta property="og:description" content="写真の中の「桜ピンク × ホワイト」からよしりこ度を精密判定！判定カード作成・保存にも対応。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <title>よしりこ判定機 — YOSHIRIKO PHOTO CHECK</title>
+</head>
+<body>
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-badge">
+        <span class="dot-pink"></span>
+        <span>YOSHIRIKO PHOTO CHECK</span>
+        <span class="dot-white"></span>
+      </div>
+      <h1>よしりこ判定機</h1>
+      <p class="hero-sub">写真の中の<strong>桜ピンク（梨子）× ホワイト（善子）</strong>を色科学（CIEDE2000）で精密判定</p>
+    </header>
+
+    <main class="studio-grid">
+      <!-- LEFT: Photo & Color Picker Studio -->
+      <div class="col-left">
+        <section class="card photo-card" id="photoCard">
+          <input type="file" id="fileInput" accept="image/*" hidden>
+
+          <!-- Empty dropzone -->
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="写真を選ぶ、またはドラッグ＆ドロップ">
+            <div class="drop-icon" aria-hidden="true">
+              <span class="drop-circle pink">🌸</span>
+              <span class="drop-circle white">🪶</span>
+            </div>
+            <p class="drop-title">写真を撮る / ライブラリから選ぶ</p>
+            <p class="drop-desc">タップで選択・ドラッグ＆ドロップ・画像ペースト (⌘V / Ctrl+V) に対応<br>※画像は端末内でのみ処理され、外部に送信されません</p>
+            <div class="sample-bar">
+              <span class="sample-label">お試しサンプル：</span>
+              <div class="sample-btns" id="sampleBtns"></div>
+            </div>
+          </div>
+
+          <!-- Active photo canvas stage -->
+          <div class="stage" id="stage" hidden>
+            <div class="canvas-wrap" id="canvasWrap">
+              <canvas id="photoCanvas"></canvas>
+
+              <!-- Interactive draggable pins -->
+              <button type="button" class="pin pin-a" id="pinA" aria-label="梨子・桜ピンクのサンプリング位置" hidden>
+                <span class="pin-core"></span>
+                <span class="pin-tag">🌸</span>
+              </button>
+              <button type="button" class="pin pin-b" id="pinB" aria-label="善子・ホワイトのサンプリング位置" hidden>
+                <span class="pin-core"></span>
+                <span class="pin-tag">🪶</span>
+              </button>
+
+              <!-- Live Magnifier Loupe -->
+              <div class="loupe" id="loupe" hidden aria-hidden="true">
+                <canvas id="loupeCanvas" width="108" height="108"></canvas>
+                <div class="loupe-crosshair"></div>
+                <div class="loupe-readout" id="loupeReadout">#F4A4C0</div>
+              </div>
+            </div>
+
+            <div class="stage-status" id="statusText"></div>
+
+            <div class="stage-toolbar">
+              <button type="button" class="btn btn-primary" id="autoBtn">✨ 自動検出</button>
+              <button type="button" class="btn btn-soft" id="nextCandBtn" title="別の候補ポイントを切り替え" hidden>🔀 別候補</button>
+              <button type="button" class="btn" id="reshootBtn">📷 別の写真</button>
+            </div>
+
+            <div class="stage-subbar">
+              <div class="radius-group" role="group" aria-label="スポイトのサンプリング範囲">
+                <span class="subbar-label">拾う範囲</span>
+                <button type="button" class="pill-btn" data-radius="1">点</button>
+                <button type="button" class="pill-btn active" data-radius="7">標準</button>
+                <button type="button" class="pill-btn" data-radius="16">広め</button>
+              </div>
+              <div class="coverage-info" id="coverageInfo"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Two Color Slots -->
+        <section class="slots" aria-label="抽出した2色">
+          <div class="slot active" id="slotA" data-slot="A">
+            <label class="swatch-btn" id="swA" title="カラーピッカーで変更">
+              <input type="color" id="colA" value="#f4a4c0" aria-label="A 梨子・桜ピンク役の色">
+            </label>
+            <div class="slot-meta">
+              <div class="slot-role">
+                <span class="role-icon">🌸</span>
+                <span>A ・ 梨子（桜ピンク）</span>
+              </div>
+              <div class="slot-input-row">
+                <input class="hex-input" id="hexA" value="#F4A4C0" spellcheck="false" maxlength="7" aria-label="A HEXコード">
+                <span class="slot-active-pill">選択中</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="slot" id="slotB" data-slot="B">
+            <label class="swatch-btn" id="swB" title="カラーピッカーで変更">
+              <input type="color" id="colB" value="#f5f5f5" aria-label="B 善子・ホワイト役の色">
+            </label>
+            <div class="slot-meta">
+              <div class="slot-role">
+                <span class="role-icon">🪶</span>
+                <span>B ・ 善子（ホワイト）</span>
+              </div>
+              <div class="slot-input-row">
+                <input class="hex-input" id="hexB" value="#F5F5F5" spellcheck="false" maxlength="7" aria-label="B HEXコード">
+                <span class="slot-active-pill">選択中</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: Live Verdict, Share Card, Settings & History -->
+      <div class="col-right">
+        <section class="card verdict-card" id="verdictCard" data-tone="sss">
+          <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
+
+          <div class="verdict-top">
+            <span class="rank-badge" id="rankBadge">RANK SSS</span>
+            <span class="verdict-chip" id="verdictChip">奇跡のよしりこ</span>
+          </div>
+
+          <div class="verdict-main">
+            <div class="verdict-emoji" id="verdictEmoji">🌸</div>
+            <h2 class="verdict-title" id="verdictTitle">これは完璧な『よしりこ』です！</h2>
+            <p class="verdict-sub" id="verdictSub">桜と堕天使の羽――運命レベルの一致度</p>
+          </div>
+
+          <div class="score-block">
+            <div class="score-header">
+              <span class="score-caption">よしりこ度</span>
+              <span class="pass-caption" id="passCaption">認定ライン 80%</span>
+            </div>
+            <div class="score-value">
+              <span id="scoreNum">100</span><small>%</small>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="barFill"></div>
+              <div class="meter-threshold" id="meterThreshold" title="よしりこ認定ライン"></div>
+            </div>
+          </div>
+
+          <!-- Color Harmony Ribbon -->
+          <div class="harmony-ribbon" id="harmonyRibbon" aria-hidden="true"></div>
+
+          <!-- Detailed Breakdown -->
+          <div class="breakdown">
+            <div class="bd-item">
+              <div class="bd-head">
+                <span class="bd-pair">
+                  <i class="mini-dot" id="dotPickA"></i>
+                  <span class="bd-arrow">→</span>
+                  <i class="mini-dot" id="dotRefA"></i>
+                  <span id="lblPink">桜ピンク #F4A4C0</span>
+                </span>
+                <span class="bd-nums">
+                  <strong id="pinkPct">100%</strong>
+                  <span class="bd-de" id="pinkDE">ΔE 0.0</span>
+                </span>
+              </div>
+              <div class="mini-bar"><i id="pinkBar"></i></div>
+            </div>
+
+            <div class="bd-item">
+              <div class="bd-head">
+                <span class="bd-pair">
+                  <i class="mini-dot" id="dotPickB"></i>
+                  <span class="bd-arrow">→</span>
+                  <i class="mini-dot" id="dotRefB"></i>
+                  <span id="lblWhite">ホワイト #F5F5F5</span>
+                </span>
+                <span class="bd-nums">
+                  <strong id="whitePct">100%</strong>
+                  <span class="bd-de" id="whiteDE">ΔE 0.0</span>
+                </span>
+              </div>
+              <div class="mini-bar"><i id="whiteBar"></i></div>
+            </div>
+          </div>
+
+          <!-- Share & Collection Actions -->
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="downloadCardBtn">🖼️ 判定カードを保存</button>
+            <button type="button" class="btn btn-soft" id="shareBtn">📤 シェア</button>
+            <button type="button" class="btn" id="saveHistoryBtn">⭐ 図鑑に保存</button>
+          </div>
+        </section>
+
+        <!-- Reference Color & Threshold Settings -->
+        <details class="card accordion" id="settingsAccordion">
+          <summary>
+            <span>⚙️ 基準カラー・判定ライン設定</span>
+            <span class="summary-meta" id="refSummary">#F4A4C0 / #F5F5F5</span>
+          </summary>
+          <div class="accordion-body">
+            <div class="setting-group">
+              <div class="setting-label">🌸 桜ピンク基準（梨子）</div>
+              <div class="setting-ctl">
+                <label class="swatch-btn small" id="swRefP">
+                  <input type="color" id="refPcol" aria-label="桜ピンク基準カラー">
+                </label>
+                <input class="hex-input" id="refPhex" spellcheck="false" maxlength="7" aria-label="桜ピンク基準HEX">
+              </div>
+              <div class="chips" id="pinkChips"></div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-label">🪶 ホワイト基準（善子）</div>
+              <div class="setting-ctl">
+                <label class="swatch-btn small" id="swRefW">
+                  <input type="color" id="refWcol" aria-label="ホワイト基準カラー">
+                </label>
+                <input class="hex-input" id="refWhex" spellcheck="false" maxlength="7" aria-label="ホワイト基準HEX">
+              </div>
+              <div class="chips" id="whiteChips"></div>
+            </div>
+
+            <div class="setting-group">
+              <div class="setting-label">
+                <span>🎯 よしりこ認定ライン</span>
+                <strong id="passSliderVal">80%</strong>
+              </div>
+              <input type="range" id="passSlider" min="60" max="95" step="1" value="80" class="range-input">
+            </div>
+
+            <button type="button" class="btn btn-ghost full-width" id="resetRefBtn">
+              デフォルト設定（#F4A4C0 / #F5F5F5 / 80%）に戻す
+            </button>
+          </div>
+        </details>
+
+        <!-- History / Collection Gallery -->
+        <details class="card accordion" id="historyAccordion">
+          <summary>
+            <span>📖 よしりこ図鑑（保存履歴）</span>
+            <span class="summary-meta" id="historyCount">0件</span>
+          </summary>
+          <div class="accordion-body">
+            <div class="history-empty" id="historyEmpty">
+              お気に入りの判定結果を「⭐ 図鑑に保存」すると、ここにコレクションされます。
+            </div>
+            <div class="history-grid" id="historyGrid"></div>
+            <button type="button" class="btn btn-ghost full-width" id="clearHistoryBtn" hidden>
+              図鑑をすべてクリア
+            </button>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-tip">写真上の 🌸 / 🪶 ピンはドラッグして微調整できます。拡大ルーペを見ながら狙った色を正確にピック！</p>
+      <p class="footer-credit">非公式ファン制作 / ラブライブ！サンシャイン!! 津島善子 × 桜内梨子</p>
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

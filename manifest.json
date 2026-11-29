@@ -1,0 +1,17 @@
+{
+  "name": "よしりこ判定機",
+  "short_name": "よしりこ判定機",
+  "description": "写真の中の「桜ピンク × ホワイト」からよしりこ度を精密判定するファンツール",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fff8fa",
+  "theme_color": "#fff4f7",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
