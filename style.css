@@ -37,6 +37,9 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -44,10 +47,16 @@ body {
   color: var(--ink);
   background: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
   min-height: 100vh;
-  padding: max(20px, env(safe-area-inset-top)) 16px max(34px, env(safe-area-inset-bottom));
+  padding: max(18px, env(safe-area-inset-top)) 12px max(34px, env(safe-area-inset-bottom));
   -webkit-font-smoothing: antialiased;
   position: relative;
-  overflow-x: hidden;
+}
+
+@media (min-width: 480px) {
+  body {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 /* Soft ambient background orbs */
@@ -78,7 +87,9 @@ body {
 .app-shell {
   position: relative;
   z-index: 1;
+  width: 100%;
   max-width: 1040px;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -144,14 +155,14 @@ body {
 /* Layout Grid: Mobile single-column, Desktop 2-column studio */
 .studio-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
 
 @media (min-width: 880px) {
   .studio-grid {
-    grid-template-columns: 1.15fr 0.95fr;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
     gap: 22px;
   }
 }
@@ -161,10 +172,13 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 /* Base Card */
 .card {
+  width: 100%;
+  min-width: 0;
   background: var(--surface);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -428,6 +442,7 @@ body {
 
 .stage-toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
 }
@@ -484,13 +499,14 @@ body {
 /* Buttons */
 .btn {
   flex: 1;
+  min-width: 0;
   border: 1px solid var(--line);
   background: #ffffff;
   color: var(--ink);
   font-family: var(--font-jp);
   font-weight: 700;
   font-size: 13px;
-  padding: 11px 12px;
+  padding: 11px 10px;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: transform 0.12s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
@@ -534,6 +550,8 @@ body {
   border: 1px dashed var(--line-strong);
   font-size: 12px;
   padding: 9px 12px;
+  white-space: normal;
+  line-height: 1.45;
 }
 
 .full-width {
@@ -544,20 +562,31 @@ body {
 /* Color Slots */
 .slots {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
 }
 
 .slot {
+  min-width: 0;
   background: var(--surface);
   border: 1.5px solid var(--line);
   border-radius: 18px;
-  padding: 12px;
+  padding: 10px;
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 9px;
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+@media (min-width: 480px) {
+  .slots {
+    gap: 10px;
+  }
+  .slot {
+    padding: 12px;
+    gap: 11px;
+  }
 }
 
 .slot.active {
@@ -567,14 +596,21 @@ body {
 
 .swatch-btn {
   position: relative;
-  width: 46px;
-  height: 46px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: 3px solid #ffffff;
   box-shadow: 0 3px 10px rgba(47, 34, 44, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.06);
   flex: none;
   cursor: pointer;
   overflow: hidden;
+}
+
+@media (min-width: 480px) {
+  .swatch-btn {
+    width: 46px;
+    height: 46px;
+  }
 }
 
 .swatch-btn.small {
@@ -649,6 +685,16 @@ body {
 
 .slot.active .slot-active-pill {
   display: inline-block;
+}
+
+@media (max-width: 440px) {
+  .slot.active .slot-active-pill {
+    display: none;
+  }
+  .hex-input {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
 }
 
 /* Verdict Card */
@@ -922,9 +968,10 @@ body {
   cursor: pointer;
   list-style: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px 10px;
   padding: 13px 2px;
   font-size: 13.5px;
   font-weight: 800;
@@ -1114,6 +1161,7 @@ body {
   left: 50%;
   bottom: max(22px, env(safe-area-inset-bottom));
   transform: translateX(-50%) translateY(20px);
+  max-width: calc(100vw - 32px);
   background: rgba(47, 34, 44, 0.92);
   color: #ffffff;
   font-size: 12.5px;
@@ -1125,12 +1173,35 @@ body {
   pointer-events: none;
   transition: opacity 0.22s, transform 0.22s;
   z-index: 40;
-  white-space: nowrap;
+  text-align: center;
+  white-space: normal;
 }
 
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 440px) {
+  .photo-card {
+    padding: 12px;
+  }
+  .verdict-card {
+    padding: 18px 14px 16px;
+  }
+  .verdict-title {
+    font-size: 18px;
+  }
+  .bd-head {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .action-row .btn {
+    flex: 1 1 auto;
+  }
+  .accordion {
+    padding: 4px 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
